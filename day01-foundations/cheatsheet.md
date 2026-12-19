@@ -670,19 +670,10 @@ for item in [1, 2, 3]:
 positive = [n for n in [-1, 2, 3] if n > 0]
 ```
 
-### Self-check before moving on
 
-- [ ] I understand the difference between a variable and a value.
-- [ ] I can write a function and explain its return value.
-- [ ] I can combine comparison operators with Boolean logic.
-- [ ] I can index, slice and modify a list.
-- [ ] I can write loops and list comprehensions.
-- [ ] I can use common string methods and access a dictionary.
-- [ ] I know how to import a module and look up its functions.
-- [ ] I can run a Python script locally and read an error message.
+# 1. Breaking the Nyquist Limit on purpose. Changed the sampling rate from fs=1000 to fs= 200 it means that it can detect frequencies upto 100 only, thus the faulty frequency occuring at 120Hz is shown as a lower frequency, this is called aliasing
 
----
+# 2. Moving the fault. Changing the 120 to 80. Does the second peak move? Yes the second peak does move because the FFT identifies the frequency components in a signal.
 
-**References:** [Kaggle Learn — Python](https://www.kaggle.com/learn/python) (course structure), [Python 3.11 tutorial](https://docs.python.org/3.11/tutorial/) (further reading), [Python built-in functions](https://docs.python.org/3.11/library/functions.html) (lookup reference).
+# 3. Giving a weaker fault. At what point does the fault disappear into noise? At 0.03 it disappears into noise
 
-These are independent revision notes, not a transcript or an official Kaggle handout.
