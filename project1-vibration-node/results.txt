@@ -1,0 +1,12 @@
+bottleneck=8 params=13064 AUC=1.000 false_alarms=96.3% detected=100.0%
+bottleneck=8 params=13064 AUC=1.000 false_alarms=22.5% detected=100.0%
+bottleneck=8 params=13064 AUC=1.000 false_alarms=22.5% detected=100.0%
+bottleneck=8 params=13064 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=4 params=12804 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=16 params=13584 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=32 params=14624 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=32 params=14624 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=4 params=12804 AUC=1.000 false_alarms=0.0% detected=100.0%
+bottleneck=4 params=12804 AUC=1.000 false_alarms=50.0% detected=100.0%
+# Previous run: low-speed-only training and calibration
+bottleneck=4 params=12804 AUC=1.000 false_alarms=0.0% detected=100.0%
