@@ -7,7 +7,7 @@
 
 
 
-## Day 1 — Signal Processing Foundations
+## Day 1 Signal Processing Foundations
 
 Simulated healthy and faulty fan vibrations and
 analyzed their frequency components using FFT.
@@ -112,7 +112,7 @@ dataset.
 
 
 
-  ## Day 5 — ESP32-S3 Edge Deployment
+  ## Day 5 ESP32-S3 Edge Deployment
 
 ### Embedded Performance
 
@@ -167,3 +167,122 @@ and healthy operation at both tested speeds.
 
 These observations are from limited live demonstrations
 and do not establish general real-world detection accuracy.
+
+
+## Day 6 Threshold and ROC Analysis
+
+Evaluation was performed using the deployed INT8 TFLite model
+and firmware threshold of 12.620. Calibration sessions
+(normalB) were excluded from evaluation.
+
+### Per-Session Evaluation
+
+| Session | Windows | Min | Median | Max | Above Threshold | FAULT State |
+|---|---:|---:|---:|---:|---:|---:|
+| Normal C - S1 | 109 | 1.66 | 2.44 | 3.83 | 0% | 0% |
+| Normal C - S2 | 109 | 3.53 | 5.87 | 11.70 | 0% | 0% |
+| Disturbed S1 | 109 | 35.50 | 43.58 | 56.11 | 100% | 99.1% |
+| Disturbed S1b | 109 | 26.82 | 37.50 | 48.06 | 100% | 99.1% |
+
+### Threshold Sensitivity
+
+| Multiplier | Threshold | False Alarms | Detection |
+|---|---:|---:|---:|
+| 0.50x | 6.31 | 20.2% | 100% |
+| 0.75x | 9.46 | 7.3% | 100% |
+| **1.00x (deployed)** | **12.62** | **0%** | **100%** |
+| 1.50x | 18.93 | 0% | 100% |
+| 2.00x | 25.24 | 0% | 100% |
+| 2.50x | 31.55 | 0% | 95.9% |
+
+### Analysis
+
+- ROC AUC: 1.000
+- Maximum healthy reconstruction error: 11.70
+- Minimum disturbed reconstruction error: 26.82
+- Separation ratio: 2.29x
+- Evaluated windows: 436 across four recording sessions.
+- Two consecutive threshold crossings are required to
+  declare a fault.
+- The debounced detection rate of 99.1% reflects the
+  one-window confirmation delay.
+
+![ROC and threshold analysis](project1-vibration-node/day6_analysis.png)
+
+### Limitations
+
+The observed separation applies to the tested disturbance
+strength and operating conditions. Sensitivity to weaker
+faults has not yet been established.
+
+Evaluation uses previously examined development recordings
+and overlapping windows. Perfect AUC does not establish
+generalization to unseen machinery or operating conditions.
+
+
+### Pruning and Compression Experiment
+
+Magnitude-based unstructured pruning was applied at
+50%, 70%, and 90% sparsity, followed by fine-tuning
+with fixed pruning masks.
+
+| Variant | Nonzero Weights | TFLite (KiB) | Zlib (KiB) | AUC | Separation Ratio | FA (%) | Detection (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FP32 dense | 12544 | 52.3 | 47.6 | 1.000 | 2.21 | 0.0 | 100.0 |
+| INT8 dense | 12544 | 22.0 | 15.8 | 1.000 | 2.29 | 0.0 | 100.0 |
+| INT8 pruned 50% | 6272 | 22.0 | 12.5 | 1.000 | 2.36 | 0.0 | 100.0 |
+| INT8 pruned 70% | 3764 | 22.0 | 9.9 | 1.000 | 2.50 | 0.0 | 100.0 |
+| INT8 pruned 90% | 1256 | 22.0 | 6.3 | 1.000 | 2.52 | 0.0 | 100.0 |
+
+Each variant was evaluated using the same healthy-session
+calibration policy and development evaluation split.
+Nonzero weight counts refer to weights before quantization.
+
+Pruning to approximately 90% sparsity reduced the
+zlib-compressed model size by 60.1% compared with the
+dense INT8 model, while the observed separation ratio
+increased from 2.29 to 2.52.
+
+However, unstructured pruning did not reduce the dense
+TFLite file size. Reducing MCU inference latency or runtime
+model storage would require sparse kernels or sparse
+weight representations.
+
+The deployed model remains the validated dense INT8
+autoencoder. Pruned variants were evaluated offline
+and were not benchmarked on the ESP32-S3.
+
+Results are limited to the evaluated development recordings
+and do not establish generalization to weaker or unseen faults.
+
+### Compiler Optimization Experiment
+
+Compared the default PlatformIO release build against
+the -O2 compiler optimization setting using the same
+model and firmware logic.
+
+| Metric | Default | -O2 |
+|---|---:|---:|
+| Flash usage (bytes) | 372773 | 378713 |
+| RAM usage (bytes) | 61612 | 61612 |
+| Feature extraction (us) | 4462 | 3210 |
+| INT8 inference (us) | 1277 | 692 |
+| Total processing (us) | 5739 | 3902 |
+| Processing duty cycle | 1.12% | 0.76% |
+
+All latency measurements were averaged over 100
+golden self-test runs.
+
+Compiler optimization reduced inference latency by
+45.8% and total processing latency by 32.0%, at the
+cost of a 1.59% increase in firmware flash usage.
+Reported RAM usage remained unchanged.
+
+The optimized firmware preserved Python-to-device
+agreement on both golden test windows at the
+displayed numerical precision.
+
+The -O2 configuration was selected for final deployment.
+
+
+![Hardware Prototype](media/rig.png)

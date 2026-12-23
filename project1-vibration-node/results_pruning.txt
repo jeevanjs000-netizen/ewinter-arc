@@ -1,0 +1,6 @@
+variant            nonzero W tflite KiB  zlib KiB    AUC sep.ratio   FA %  det %
+FP32 dense             12544       52.3      47.6  1.000      2.21    0.0  100.0
+INT8 dense             12544       22.0      15.8  1.000      2.29    0.0  100.0
+INT8 pruned 50%         6272       22.0      12.5  1.000      2.36    0.0  100.0
+INT8 pruned 70%         3764       22.0       9.9  1.000      2.50    0.0  100.0
+INT8 pruned 90%         1256       22.0       6.3  1.000      2.52    0.0  100.0
